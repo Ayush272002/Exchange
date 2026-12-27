@@ -26,7 +26,11 @@ export default async function RootLayout({
   children,
 }: LayoutProps<"/[locale]">) {
   return (
-    <html lang={await getLocale()} className={geist.variable}>
+    <html
+      lang={await getLocale()}
+      className={geist.variable}
+      data-scroll-behavior="smooth"
+    >
       <body className="flex min-h-svh flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { LightPulse } from "./light-pulse";
 import {
   createRibbonsRenderer,
   type RibbonsRenderer,
 } from "./ribbons-renderer";
 
 const MAX_PIXEL_RATIO = 1.5;
-
-export type LightPulse = { id: string; strength: number };
 
 /** Ribbons of light. Each new pulse sends one in from both sides to meet. */
 export function LightRibbons({ pulse }: { pulse?: LightPulse | undefined }) {

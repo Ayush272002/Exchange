@@ -1,11 +1,21 @@
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { SessionLinks } from "@/components/auth/session-links";
+import { DEFAULT_TRADE_PATH } from "@/lib/market/trade-path";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "./logo";
 
-const sections = ["trade", "markets", "how"] as const;
+const links = [
+  { key: "trade", href: DEFAULT_TRADE_PATH },
+  { key: "markets", href: "/#markets" },
+  { key: "how", href: "/#how" },
+] as const;
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  /** Off on the login pages, which are already about that. */
+  showSession?: boolean;
+};
+
+export function SiteHeader({ showSession = true }: SiteHeaderProps) {
   const t = useTranslations("Navigation");
   return (
     <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-lg">
@@ -15,23 +25,18 @@ export function SiteHeader() {
           aria-label={t("label")}
           className="flex gap-7 text-sm text-muted-foreground max-md:hidden"
         >
-          {sections.map((section) => (
+          {links.map(({ key, href }) => (
             <Link
-              key={section}
-              href={`/#${section}`}
+              key={key}
+              href={href}
               className="transition-colors hover:text-foreground"
             >
-              {t(section)}
+              {t(key)}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Link href="/login" className="px-3 py-2 text-sm font-medium">
-            {t("login")}
-          </Link>
-          <Button asChild>
-            <Link href="/register">{t("register")}</Link>
-          </Button>
+          {showSession && <SessionLinks />}
         </div>
       </div>
     </header>

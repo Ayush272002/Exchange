@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Logo } from "@/components/layout/logo";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { LogoutButton } from "@/features/auth/components/logout-button";
-import { getUser } from "@/features/auth/session";
+import { LogoutButton } from "@/components/auth/logout-button";
+import { getUser } from "@/lib/auth/session";
 import { redirect } from "@/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,7 +35,11 @@ export default function AccountPage() {
 
 async function AccountDetails() {
   const [user, t] = await Promise.all([getUser(), getTranslations("Account")]);
-  if (!user) return redirect({ href: "/login", locale: await getLocale() });
+  if (!user)
+    return redirect({
+      href: { pathname: "/login", query: { next: "/account" } },
+      locale: await getLocale(),
+    });
 
   const details = [
     { label: t("email"), value: user.email },

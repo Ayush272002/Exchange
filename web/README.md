@@ -18,24 +18,24 @@ Then open http://localhost:3000. To use a backend somewhere else, copy
 ## Layout
 
 ```
-messages/           text in each language
 src/app/            routes only: pages, layouts and metadata
-src/features/       one folder per feature, holding its logic and components
+src/components/     everything on screen, grouped by area (auth, market, home...)
 src/components/ui/  basic controls, adapted from shadcn/ui
-src/components/     form fields and page layout shared by features
-src/i18n/           languages and translated navigation
+src/lib/            logic without any UI: API client, login rules, matching
+src/i18n/           the text on the site, language setup and navigation
 src/lib/            API client and settings
-e2e/                browser tests
+src/test/           helpers for the tests
+e2e/                tests of the whole app in a real browser
 ```
 
-- The market on the home page is simulated in the browser by
-  `src/features/market/model`. It doesn't use the backend.
+- The markets on the home and trade pages are simulated in the browser by
+  `src/lib/market`. It doesn't use the backend.
 - The browser only calls `/api` on this site, which forwards to the backend, so
   the session cookie stays first-party.
 - Zod schemas use keys from the `Validation` messages as their errors, so forms are
   translated without extra code.
-- To add a language, add its file in `messages/`, its code in `src/i18n/routing.ts`
-  and its name in `locale-switcher.tsx`.
+- The site is in English. To add a language, add its file in
+  `src/i18n/messages/` and its code in `src/i18n/routing.ts`.
 
 ## Checks
 
@@ -43,7 +43,10 @@ e2e/                browser tests
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:coverage
 pnpm test:e2e   # needs JDK 25, Docker and Chrome
 ```
 
-`test:e2e` builds the site and starts the backend with a temporary database.
+Tests live in a `__tests__` folder next to the code they check, and `pnpm test` runs
+them all. `test:e2e` builds the site and starts the backend with a temporary database.
+CI only checks that the site builds, so run the tests yourself.

@@ -1,5 +1,6 @@
 import { cn } from "cn";
-import { type LightPulse, LightRibbons } from "./light-ribbons";
+import type { LightPulse } from "./light-pulse";
+import { LightRibbons } from "./light-ribbons";
 
 type Props = { className?: string; pulse?: LightPulse | undefined };
 

@@ -54,7 +54,7 @@ export function FormField<T extends FieldValues>({
           id={id}
           aria-invalid={fieldState.invalid}
           aria-describedby={message ? messageId : undefined}
-          className={action ? "pr-20" : undefined}
+          className={action ? "pr-11" : undefined}
         />
         {action && <div className="absolute inset-y-0 right-0">{action}</div>}
       </div>

@@ -1,4 +1,5 @@
 import { FRAGMENT_SHADER, MAX_PULSES, VERTEX_SHADER } from "./ribbons-shader";
+import { themeColour } from "./theme-colour";
 
 /** Shader inputs and the theme colours they take. */
 const COLOURS = {
@@ -52,12 +53,8 @@ export function createRibbonsRenderer(
   }
   gl.useProgram(program);
 
-  const theme = getComputedStyle(document.documentElement);
   for (const [input, variable] of Object.entries(COLOURS)) {
-    gl.uniform3fv(
-      gl.getUniformLocation(program, input),
-      parseHex(theme.getPropertyValue(variable).trim()),
-    );
+    gl.uniform3fv(gl.getUniformLocation(program, input), themeColour(variable));
   }
   const size = gl.getUniformLocation(program, "size");
   const time = gl.getUniformLocation(program, "time");
@@ -88,11 +85,4 @@ export function createRibbonsRenderer(
     },
     dispose: () => gl.deleteProgram(program),
   };
-}
-
-/** "#rrggbb", or the "#rgb" that CSS minifiers shorten it to. */
-function parseHex(hex: string): number[] {
-  const digits = hex.slice(1);
-  const full = digits.length === 3 ? digits.replace(/./g, "$&$&") : digits;
-  return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);
 }
