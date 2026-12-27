@@ -5,7 +5,22 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/exchange}
     username: ${DATABASE_USER:exchange}
     password: ${DATABASE_PASSWORD:exchange}
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+
+logging:
+  file:
+    name: ${LOG_FILE:logs/exchange.log}
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 14
+      total-size-cap: 500MB
