@@ -10,7 +10,7 @@ never handles real funds.
 | Part | Technology | Status |
 |---|---|---|
 | Backend | Java 25, Spring Boot, Hibernate, PostgreSQL | In progress |
-| Web | Next.js | Planned |
+| Web | Next.js, TypeScript, Tailwind CSS | In progress |
 | Matching engine | C++23 | Planned |
 | Event streaming | Kafka | Planned |
 | Analytics | ClickHouse | Planned |
@@ -26,11 +26,23 @@ cd backend
 
 This starts the app on port 8080 with a temporary PostgreSQL container.
 
+## Running the website
+
+With the backend running, and with Node 24 or later and pnpm installed:
+
+```bash
+cd web
+pnpm install
+pnpm dev
+```
+
+Open http://localhost:3000. There is more in [web/README.md](web/README.md).
+
 ## Tests
 
 ```bash
-cd backend
-./gradlew test
+cd backend && ./gradlew test
+cd web && pnpm test
 ```
 
 ## Licence
