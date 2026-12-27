@@ -1,6 +1,10 @@
 spring:
   application:
     name: backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/exchange}
+    username: ${DATABASE_USER:exchange}
+    password: ${DATABASE_PASSWORD:exchange}
   jpa:
     open-in-view: false
     hibernate:
