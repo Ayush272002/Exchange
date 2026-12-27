@@ -6,11 +6,13 @@ import com.ayushacharjya.exchange.accounts.repository.AccountRepository;
 import com.ayushacharjya.exchange.accounts.repository.BalanceRepository;
 import com.ayushacharjya.exchange.accounts.repository.LedgerRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AccountService {
@@ -30,6 +32,7 @@ public class AccountService {
         balances.deposit(accountId, asset.name(), amount);
         ledger.save(new LedgerEntry(new BalanceId(accountId, asset),
                 amount, 0, LedgerReason.DEPOSIT, depositId));
+        log.debug("Deposited {} {} to account {} (deposit {})", amount, asset, accountId, depositId);
     }
 
     @Transactional
@@ -41,6 +44,7 @@ public class AccountService {
         }
 
         ledger.save(new LedgerEntry(id, -amount, amount, LedgerReason.RESERVE, orderId));
+        log.debug("Reserved {} {} on account {} (order {})", amount, asset, accountId, orderId);
     }
 
     @Transactional
@@ -52,6 +56,7 @@ public class AccountService {
         }
 
         ledger.save(new LedgerEntry(id, amount, -amount, LedgerReason.RELEASE, orderId));
+        log.debug("Released {} {} on account {} (order {})", amount, asset, accountId, orderId);
     }
 
     private static void requirePositive(long amount) {
