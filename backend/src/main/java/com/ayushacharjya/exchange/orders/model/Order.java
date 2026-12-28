@@ -1,5 +1,6 @@
 package com.ayushacharjya.exchange.orders.model;
 
+import com.ayushacharjya.exchange.accounts.model.Asset;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -45,5 +46,13 @@ public class Order {
         this.quantity = quantity;
         this.status = OrderStatus.PENDING;
         this.createdAt = Instant.now();
+    }
+
+    public Asset reservedAsset() {
+        return side == Side.BUY ? instrument.getQuote() : instrument.getBase();
+    }
+
+    public long reservedAmount() {
+        return side == Side.BUY ? instrument.notional(price, quantity) : quantity;
     }
 }
