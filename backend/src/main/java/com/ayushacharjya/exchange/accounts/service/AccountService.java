@@ -1,5 +1,6 @@
 package com.ayushacharjya.exchange.accounts.service;
 
+import com.ayushacharjya.exchange.accounts.dto.BalanceResponse;
 import com.ayushacharjya.exchange.accounts.exception.InsufficientFundsException;
 import com.ayushacharjya.exchange.accounts.model.*;
 import com.ayushacharjya.exchange.accounts.repository.AccountRepository;
@@ -10,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -24,6 +26,12 @@ public class AccountService {
     @Transactional
     public UUID createAccount() {
         return accounts.save(new Account()).getId();
+    }
+
+    public List<BalanceResponse> balances(UUID accountId) {
+        return balances.findByIdAccountIdOrderByIdAsset(accountId).stream()
+                .map(BalanceResponse::from)
+                .toList();
     }
 
     @Transactional

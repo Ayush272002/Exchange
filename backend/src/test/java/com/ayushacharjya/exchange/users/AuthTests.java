@@ -246,6 +246,11 @@ class AuthTests {
         assertThat(usersWithEmail()).isEqualTo(1);
         long accountsAfter = jdbc.sql("SELECT count(*) FROM accounts").query(Long.class).single();
         assertThat(accountsAfter - accountsBefore).as("failed registrations leave no account").isEqualTo(1);
+        long deposits = jdbc.sql("""
+                        SELECT count(*) FROM ledger_entries
+                        WHERE account_id = (SELECT account_id FROM users WHERE email = ?)""")
+                .param(email).query(Long.class).single();
+        assertThat(deposits).as("one test deposit for each asset").isEqualTo(3);
     }
 
     private int meWithSession(String session) throws IOException, InterruptedException {

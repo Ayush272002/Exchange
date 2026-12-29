@@ -2,7 +2,6 @@ package com.ayushacharjya.exchange.orders.controller;
 
 import com.ayushacharjya.exchange.Browser;
 import com.ayushacharjya.exchange.TestcontainersConfiguration;
-import com.ayushacharjya.exchange.accounts.model.Asset;
 import com.ayushacharjya.exchange.accounts.service.AccountService;
 import com.ayushacharjya.exchange.orders.model.Instrument;
 import com.ayushacharjya.exchange.orders.model.Side;
@@ -45,7 +44,7 @@ class OrderControllerTests {
 
     @BeforeEach
     void logIn() throws Exception {
-        browser = loggedInWith(20_000);
+        browser = newTrader();
     }
 
     @Test
@@ -77,7 +76,7 @@ class OrderControllerTests {
 
     @Test
     void refusesAnOrderYouCannotAfford() throws Exception {
-        assertThat(place(order(UUID.randomUUID(), "64000", "1")).statusCode()).isEqualTo(422);
+        assertThat(place(order(UUID.randomUUID(), "64000", "2")).statusCode()).isEqualTo(422);
         assertThat(browser.get(ORDERS).body()).isEqualTo("[]");
     }
 
@@ -111,7 +110,7 @@ class OrderControllerTests {
     @Test
     void usersSeeOnlyTheirOwnOrders() throws Exception {
         place(order(UUID.randomUUID(), "100", "0.1"));
-        assertThat(loggedInWith(1).get(ORDERS).body()).isEqualTo("[]");
+        assertThat(newTrader().get(ORDERS).body()).isEqualTo("[]");
     }
 
     @Test
@@ -125,7 +124,6 @@ class OrderControllerTests {
 
     @Test
     void sellsAndOtherMarketsWork() throws Exception {
-        accounts.deposit(accountOf(browser), Asset.ETH, 100_000_000, UUID.randomUUID());
         var body = order(UUID.randomUUID(), "0.04651", "0.001").replace("BTC_USDT", "ETH_BTC").replace("BUY", "SELL");
         assertThat(place(body).statusCode()).isEqualTo(202);
         assertThat(browser.get(ORDERS).body()).contains("\"price\":\"0.04651\"", "\"quantity\":\"0.001\"", "\"side\":\"SELL\"");
@@ -165,7 +163,7 @@ class OrderControllerTests {
     @Test
     void twoUsersCanPickTheSameClientOrderId() throws Exception {
         var body = order(UUID.randomUUID(), "100", "0.1");
-        var other = loggedInWith(20_000).post(ORDERS, body, "application/json");
+        var other = newTrader().post(ORDERS, body, "application/json");
         var mine = place(body);
         assertThat(mine.statusCode()).isEqualTo(202);
         assertThat(idIn(mine)).isNotEqualTo(idIn(other));
@@ -174,7 +172,7 @@ class OrderControllerTests {
 
     @Test
     void errorsDoNotRevealInternals() throws Exception {
-        assertThat(place(order(UUID.randomUUID(), "1.5", "1")).body() + place(order(UUID.randomUUID(), "64000", "1")).body())
+        assertThat(place(order(UUID.randomUUID(), "1.5", "1")).body() + place(order(UUID.randomUUID(), "64000", "2")).body())
                 .doesNotContainIgnoringCase("exception").doesNotContain("com.ayushacharjya", "SQL");
     }
 
@@ -196,12 +194,11 @@ class OrderControllerTests {
         return response.body().replaceAll("\\{\"id\":\"(.*)\"}", "$1");
     }
 
-    private Browser loggedInWith(long usdt) throws Exception {
+    private Browser newTrader() throws Exception {
         var email = "trader-" + UUID.randomUUID() + "@example.com";
         var browser = new Browser(port);
         browser.register(email, PASSWORD);
         browser.login(email, PASSWORD);
-        accounts.deposit(accountOf(browser), Asset.USDT, usdt * 100_000_000, UUID.randomUUID());
         return browser;
     }
 }
