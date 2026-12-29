@@ -1,7 +1,9 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { MarketBackdrop } from "@/components/market/market-backdrop";
+import { SessionSwitch } from "@/components/auth/session-switch";
 import { Link } from "@/i18n/navigation";
+import { DEFAULT_TRADE_PATH } from "@/lib/market/trade-path";
 
 export function Hero() {
   const t = useTranslations("Home");
@@ -16,9 +18,18 @@ export function Hero() {
           {t("intro")}
         </p>
         <div className="flex enter flex-wrap justify-center gap-3 [animation-delay:240ms]">
-          <Button asChild size="lg">
-            <Link href="/register">{t("register")}</Link>
-          </Button>
+          <SessionSwitch
+            visitor={
+              <Button asChild size="lg">
+                <Link href="/register">{t("register")}</Link>
+              </Button>
+            }
+            member={
+              <Button asChild size="lg">
+                <Link href={DEFAULT_TRADE_PATH}>{t("trade")}</Link>
+              </Button>
+            }
+          />
           <Button asChild size="lg" variant="outline">
             <Link href="/#markets">{t("explore")}</Link>
           </Button>

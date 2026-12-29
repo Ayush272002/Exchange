@@ -1,22 +1,11 @@
 import { useTranslations } from "next-intl";
-import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { getUser } from "@/lib/auth/session";
+import { SessionSwitch } from "./session-switch";
 
 /** Log in and sign up, or the account for someone who's already in. */
 export function SessionLinks() {
-  return (
-    <Suspense fallback={<VisitorLinks />}>
-      <CurrentLinks />
-    </Suspense>
-  );
-}
-
-async function CurrentLinks() {
-  // The rest of the page still works when the backend is down.
-  const user = await getUser().catch(() => null);
-  return user ? <AccountLink /> : <VisitorLinks />;
+  return <SessionSwitch visitor={<VisitorLinks />} member={<AccountLink />} />;
 }
 
 function VisitorLinks() {

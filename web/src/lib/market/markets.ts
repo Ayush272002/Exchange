@@ -10,6 +10,8 @@ export type Market = {
   /** Roughly how much waits at one price. */
   typicalAmount: number;
   maxAmount: number;
+  /** The smallest step an amount can move in, as in the backend. */
+  amountStep: number;
 };
 
 export type Asset = "BTC" | "ETH" | "USDT";
@@ -26,6 +28,7 @@ export const markets = [
     startPrice: 64_200,
     typicalAmount: 3_600,
     maxAmount: 50_000,
+    amountStep: 1,
   },
   {
     id: "ETH-USDT",
@@ -36,6 +39,7 @@ export const markets = [
     startPrice: 31_800,
     typicalAmount: 62_000,
     maxAmount: 1_000_000,
+    amountStep: 1,
   },
   {
     id: "ETH-BTC",
@@ -46,6 +50,7 @@ export const markets = [
     startPrice: 4_953,
     typicalAmount: 48_000,
     maxAmount: 1_000_000,
+    amountStep: 10,
   },
 ] as const satisfies Market[];
 

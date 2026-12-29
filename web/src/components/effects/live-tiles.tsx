@@ -24,6 +24,11 @@ export function LiveTiles({ pulse }: { pulse?: LightPulse | undefined }) {
       // An even number, which keeps tiles in line with the centred dots.
       const columns = Math.ceil(element.clientWidth / TILE / 2) * 2;
       const rows = Math.ceil(element.clientHeight / TILE);
+      // Hidden pages have no size, and there is nothing to draw on them.
+      if (columns === 0 || rows === 0) {
+        active.current = null;
+        return;
+      }
       for (const canvas of canvases) {
         canvas.width = columns;
         canvas.height = rows;

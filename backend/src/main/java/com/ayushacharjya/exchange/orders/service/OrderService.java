@@ -1,6 +1,7 @@
 package com.ayushacharjya.exchange.orders.service;
 
 import com.ayushacharjya.exchange.accounts.service.AccountService;
+import com.ayushacharjya.exchange.orders.dto.OrderResponse;
 import com.ayushacharjya.exchange.orders.exception.InvalidOrderException;
 import com.ayushacharjya.exchange.orders.model.Instrument;
 import com.ayushacharjya.exchange.orders.model.Order;
@@ -12,6 +13,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -41,6 +43,12 @@ public class OrderService {
 
         log.info("Placed order {} on account {}", order.getId(), accountId);
         return order.getId();
+    }
+
+    public List<OrderResponse> recent(UUID accountId) {
+        return orders.findTop100ByAccountIdOrderByCreatedAtDesc(accountId).stream()
+                .map(OrderResponse::from)
+                .toList();
     }
 
     private static void validate(Instrument instrument, long price, long quantity) {

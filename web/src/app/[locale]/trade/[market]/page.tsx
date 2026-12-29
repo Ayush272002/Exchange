@@ -5,10 +5,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { RequireUser } from "@/components/auth/require-user";
+import { PortfolioProvider } from "@/components/portfolio/portfolio-provider";
 import { MarketTabs } from "@/components/market/market-tabs";
 import { TradingTerminal } from "@/components/market/trading-terminal";
 import { MarketsProvider } from "@/components/market/markets-provider";
+import { redirectToLogin } from "@/lib/auth/redirect-to-login";
+import { getPortfolio } from "@/lib/trading/portfolio";
 import {
   marketFromSlug,
   marketSlugs,
@@ -56,12 +58,15 @@ async function Trading({ params }: Pick<TradePageProps, "params">) {
   const market = marketFromSlug((await params).market);
   if (!market) notFound();
 
+  const portfolio = await getPortfolio();
+  if (!portfolio) return redirectToLogin(tradePath(market.id));
+
   return (
-    <RequireUser from={tradePath(market.id)}>
+    <PortfolioProvider initial={portfolio}>
       <MarketsProvider start={market.id}>
         <MarketTabs />
         <TradingTerminal />
       </MarketsProvider>
-    </RequireUser>
+    </PortfolioProvider>
   );
 }

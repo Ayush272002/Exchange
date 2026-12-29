@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { apiPost } from "../api-client";
+import { apiGet, apiPost } from "../api-client";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -42,4 +42,11 @@ it("throws the status when a request fails", async () => {
   document.cookie = "XSRF-TOKEN=token-3";
   fetchMock.mockResolvedValue(new Response(null, { status: 409 }));
   await expect(apiPost("/api/thing")).rejects.toMatchObject({ status: 409 });
+});
+
+it("reads JSON, and throws the status when it can't", async () => {
+  fetchMock.mockResolvedValueOnce(Response.json([1]));
+  expect(await apiGet("/api/thing")).toEqual([1]);
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+  await expect(apiGet("/api/thing")).rejects.toMatchObject({ status: 401 });
 });

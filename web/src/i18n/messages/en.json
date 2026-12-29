@@ -49,15 +49,15 @@
     "passwordCharacters": "Use only English letters, numbers, spaces and common symbols.",
     "priceInvalid": "Enter a price between {min} and {max}.",
     "priceStep": "Prices move in steps of {step}.",
-    "amountInvalid": "Enter an amount up to {maxAmount}."
+    "amountInvalid": "Enter an amount up to {maxAmount}.",
+    "amountStep": "Amounts move in steps of {step}."
   },
   "Account": {
     "title": "Your account",
     "loading": "Loading your account",
     "email": "Email",
     "accountId": "Trading account",
-    "balancesTitle": "Balances",
-    "balancesEmpty": "Nothing here yet. Deposits and trading aren't open while the matching engine is being built."
+    "details": "Details"
   },
   "Errors": {
     "notFoundTitle": "There's nothing at this address.",
@@ -71,6 +71,7 @@
     "title": "The crypto exchange where nobody goes broke.",
     "intro": "Watch buyers and sellers meet, live. Every flash of light is a trade, and none of the money is real.",
     "register": "Create a free account",
+    "trade": "Start trading",
     "explore": "See the markets",
     "marketsTitle": "Markets",
     "marketsText": "Three pairs, moving live in your browser. Pick one to see it above.",
@@ -93,7 +94,8 @@
     "ledgerRelease": "Release after cancel",
     "exampleNote": "Example figures.",
     "closingTitle": "Take a position. Lose nothing.",
-    "closingText": "It takes an email address and a password."
+    "closingText": "It takes an email address and a password.",
+    "closingTextMember": "Your account is ready when you are."
   },
   "Market": {
     "terminal": "Trading terminal",
@@ -136,13 +138,36 @@
     "markets": "Markets",
     "recentTrades": "Recent trades",
     "startTrading": "Start trading {asset}",
-    "startTradingNote": "Free account, simulated money.",
+    "startTradingNote": "All with simulated money.",
     "viewPair": "View",
-    "viewPairLabel": "View {pair}"
+    "viewPairLabel": "View {pair}",
+    "marketSoon": "Market orders are coming soon.",
+    "available": "Available",
+    "placed": "Order placed. {reserved} {asset} is set aside for it.",
+    "noFunds": "You don't have enough {asset} for this order.",
+    "refused": "The server didn't accept this order. Check it and try again.",
+    "unanswered": "We couldn't tell if your order went through. Send it again: it won't be placed twice."
   },
   "Trade": {
     "title": "Trade",
-    "practice": "Practice mode: orders run in your browser and reset when you reload.",
+    "practice": "Your orders and balances are saved. Prices are simulated, so orders stay pending for now.",
     "loading": "Opening the market"
+  },
+  "Portfolio": {
+    "orders": "Your orders",
+    "ordersEmpty": "Orders you place will show up here.",
+    "balances": "Balances",
+    "balancesEmpty": "There are no funds in this account.",
+    "reserved": "Set aside:",
+    "at": "at",
+    "buy": "Buy",
+    "sell": "Sell",
+    "PENDING": "Pending",
+    "OPEN": "Open",
+    "FILLED": "Filled",
+    "CANCELLED": "Cancelled",
+    "REJECTED": "Rejected",
+    "cancel": "Cancel",
+    "cancelSoon": "Cancelling is coming soon."
   }
 }

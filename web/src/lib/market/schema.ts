@@ -15,7 +15,7 @@ export const priceRange = ({ startPrice }: Market) => ({
 /** Turns what people type into whole ticks and whole amount units. */
 export function ticketSchema(market: Market) {
   const { min, max } = priceRange(market);
-  const isWhole = (ticks: number) => Math.abs(ticks - Math.round(ticks)) < 1e-6;
+  const isWhole = (count: number) => Math.abs(count - Math.round(count)) < 1e-6;
 
   return z.object({
     type: z.enum(["limit", "market"]),
@@ -31,10 +31,15 @@ export function ticketSchema(market: Market) {
       .transform(Math.round),
     amount: z.coerce
       .number({ error: key("amountInvalid") })
-      .transform((amount) => Math.round(amount * AMOUNT_SCALE))
-      .refine((amount) => amount >= 1 && amount <= market.maxAmount, {
+      .transform((amount) => amount * AMOUNT_SCALE)
+      .refine((units) => units > 0 && units <= market.maxAmount, {
         error: key("amountInvalid"),
-      }),
+        abort: true,
+      })
+      .refine((units) => isWhole(units / market.amountStep), {
+        error: key("amountStep"),
+      })
+      .transform(Math.round),
   });
 }
 

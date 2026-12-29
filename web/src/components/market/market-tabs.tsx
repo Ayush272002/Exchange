@@ -10,7 +10,7 @@ import { useMarketFormat } from "./use-market-format";
 import { PairName } from "./asset-icon";
 import { trendColour } from "./trend";
 
-/** Switches market without leaving the page, so open orders stay. */
+/** Switches market without leaving the page, so the market keeps moving. */
 export function MarketTabs() {
   const t = useTranslations("Market");
   const { all } = useMarkets();

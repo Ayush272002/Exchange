@@ -4,9 +4,11 @@ import { useTranslations } from "next-intl";
 import type { FormEventHandler } from "react";
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { FormField } from "@/components/form/form-field";
+import { Decimal } from "@/components/portfolio/decimal";
+import { usePortfolio } from "@/components/portfolio/portfolio-provider";
 import { Button } from "@/components/ui/button";
 import { useMarkets } from "./markets-provider";
-import type { Market } from "@/lib/market/markets";
+import { AMOUNT_SCALE, type Market } from "@/lib/market/markets";
 import type { MarketState } from "@/lib/market/simulation";
 import {
   priceRange,
@@ -15,14 +17,19 @@ import {
   ticketSchema,
 } from "@/lib/market/schema";
 import { priceInput, useMarketFormat } from "./use-market-format";
-import { OrderStatus } from "./order-status";
+import { OrderStatus, type SentOrder } from "./order-status";
 import { Segmented } from "./segmented";
 
 export type TicketForm = UseFormReturn<TicketInput, unknown, TicketOutput>;
 
-type OrderTicketProps = { form: TicketForm; onSubmit: FormEventHandler };
+type OrderTicketProps = {
+  form: TicketForm;
+  /** The last order sent, and what came of it. */
+  sent: SentOrder | undefined;
+  onSubmit: FormEventHandler;
+};
 
-export function OrderTicket({ form, onSubmit }: OrderTicketProps) {
+export function OrderTicket({ form, sent, onSubmit }: OrderTicketProps) {
   const t = useTranslations("Market");
   const { selected, state } = useMarkets();
   const format = useMarketFormat(selected);
@@ -30,6 +37,10 @@ export function OrderTicket({ form, onSubmit }: OrderTicketProps) {
   const isMarket = values.type === "market";
   const range = priceRange(selected);
   const asset = selected.base;
+  const { balances } = usePortfolio();
+  const spending = values.side === "sell" ? asset : selected.quote;
+  const available =
+    balances.find((balance) => balance.asset === spending)?.available ?? 0;
 
   return (
     <form
@@ -65,7 +76,7 @@ export function OrderTicket({ form, onSubmit }: OrderTicketProps) {
         })}
         options={[
           { value: "limit", label: t("limit") },
-          { value: "market", label: t("market") },
+          { value: "market", label: t("market"), unavailable: t("marketSoon") },
         ]}
       />
       {isMarket ? (
@@ -97,9 +108,16 @@ export function OrderTicket({ form, onSubmit }: OrderTicketProps) {
         autoComplete="off"
         errorValues={{
           maxAmount: `${format.volume(selected.maxAmount)} ${asset}`,
+          step: selected.amountStep / AMOUNT_SCALE,
         }}
       />
       <p className="flex justify-between text-sm text-muted-foreground">
+        {t("available")}
+        <span className="text-foreground">
+          <Decimal value={available} asset={spending} />
+        </span>
+      </p>
+      <p className="-mt-2 flex justify-between text-sm text-muted-foreground">
         {t("orderValue")}
         <span className="text-foreground tabular-nums">
           {orderValue(selected, state, values, format)} {selected.quote}
@@ -108,11 +126,12 @@ export function OrderTicket({ form, onSubmit }: OrderTicketProps) {
       <Button
         type="submit"
         size="lg"
+        pending={form.formState.isSubmitting}
         variant={values.side === "sell" ? "sell" : "buy"}
       >
         {t(values.side === "sell" ? "submitSell" : "submitBuy", { asset })}
       </Button>
-      <OrderStatus />
+      <OrderStatus sent={sent} />
     </form>
   );
 }

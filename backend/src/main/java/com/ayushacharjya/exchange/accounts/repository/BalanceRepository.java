@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface BalanceRepository extends JpaRepository<Balance, BalanceId> {
@@ -39,4 +40,6 @@ public interface BalanceRepository extends JpaRepository<Balance, BalanceId> {
             WHERE b.id = :id AND b.reserved >= :amount
             """)
     int release(@Param("id") BalanceId id, @Param("amount") long amount);
+
+    List<Balance> findByIdAccountIdOrderByIdAsset(UUID accountId);
 }
