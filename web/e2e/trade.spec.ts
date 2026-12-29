@@ -23,38 +23,94 @@ test("there is no page for an unknown market", async ({ page }) => {
 test.describe("on the trade page", () => {
   test.beforeEach(({ page }) => register(page));
 
-  test("a market order fills at once", async ({ page }) => {
-    await page.getByText("Market", { exact: true }).click();
-    await page.getByRole("button", { name: "Buy BTC" }).click();
-    await expect(page.getByRole("status")).toContainText(
-      "Bought 0.2500 BTC at",
-    );
-    await expect(
-      page
-        .getByRole("region", { name: "Your trades" })
-        .getByText("Buy")
-        .first(),
-    ).toBeVisible();
-  });
-
-  test("a limit order waits, survives a look elsewhere, and can be cancelled", async ({
+  test("an order is saved, sets money aside, and survives a reload", async ({
     page,
   }) => {
+    const balances = page.getByRole("region", { name: "Balances" });
+    const orders = page.getByRole("region", { name: "Your orders" });
+    await expect(balances).toContainText("100,000 USDT");
+
+    await page.getByLabel("Price (USDT)").fill("60000");
+    await page.getByRole("button", { name: "Buy BTC" }).click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Order placed. 15,000.00 USDT is set aside for it.",
+    );
+    await expect(balances).toContainText("85,000 USDT");
+    await expect(orders).toContainText("0.25 BTCat 60,000 USDTPending");
+
+    await page.reload();
+    await expect(balances).toContainText("Set aside: 15,000 USDT");
+    await expect(orders.getByRole("listitem")).toHaveCount(1);
+
+    await page.goto("/account");
+    await expect(balances).toContainText("85,000 USDT");
+    await expect(orders).toContainText("0.25 BTCat 60,000 USDTPending");
+    await expect(orders.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  });
+
+  test("orders in another market keep the ones already there", async ({
+    page,
+  }) => {
+    const orders = page.getByRole("region", { name: "Your orders" });
     await page.getByText("Sell", { exact: true }).first().click();
-    await page.getByLabel("Price (USDT)").fill("90000");
     await page.getByRole("button", { name: "Sell BTC" }).click();
-    await expect(page.getByRole("status")).toContainText("waiting in the book");
+    await expect(orders.getByRole("listitem")).toHaveCount(1);
 
-    const tabs = page.getByRole("navigation", { name: "Markets" });
-    await tabs.getByRole("button", { name: "ETH/USDT" }).click();
-    await expect(page).toHaveURL("/trade/eth-usdt");
-    await expect(page.getByRole("button", { name: "Buy ETH" })).toBeVisible();
-    await tabs.getByRole("button", { name: "BTC/USDT" }).click();
+    await page
+      .getByRole("navigation", { name: "Markets" })
+      .getByRole("button", { name: "ETH/BTC" })
+      .click();
+    await expect(page).toHaveURL("/trade/eth-btc");
+    await page.getByLabel("Amount (ETH)").fill("0.0015");
+    await page.getByRole("button", { name: "Buy ETH" }).click();
+    await expect(
+      page.getByText("Amounts move in steps of 0.001."),
+    ).toBeVisible();
+    await page.getByLabel("Amount (ETH)").fill("0.001");
+    await page.getByRole("button", { name: "Buy ETH" }).click();
+    await expect(orders.getByRole("listitem")).toHaveCount(2);
+    await expect(orders.getByRole("listitem").first()).toContainText("ETH/BTC");
+  });
 
-    const orders = page.getByRole("region", { name: "Open orders" });
-    await expect(orders).toContainText("90,000");
-    await orders.getByRole("button", { name: /^Cancel order/ }).click();
-    await expect(orders).not.toContainText("90,000");
+  test("explains an order you can't afford", async ({ page }) => {
+    await page.getByLabel("Amount (BTC)").fill("5");
+    await page.getByRole("button", { name: "Buy BTC" }).click();
+    await expect(page.getByRole("status")).toHaveText(
+      "You don't have enough USDT for this order.",
+    );
+    await expect(
+      page.getByRole("region", { name: "Your orders" }),
+    ).toContainText("Orders you place will show up here.");
+  });
+
+  test("a lost answer never places the order twice", async ({ page }) => {
+    // The order reaches the backend, but its answer never reaches the page.
+    await page.route(
+      "**/api/v1/orders",
+      async (route) => {
+        await route.fetch();
+        await route.abort();
+      },
+      { times: 1 },
+    );
+    await page.getByRole("button", { name: "Buy BTC" }).click();
+    await expect(page.getByRole("status")).toContainText(
+      "won't be placed twice",
+    );
+    await page.getByRole("button", { name: "Buy BTC" }).click();
+    await expect(page.getByRole("status")).toContainText("Order placed");
+    await expect(
+      page.getByRole("region", { name: "Your orders" }).getByRole("listitem"),
+    ).toHaveCount(1);
+  });
+
+  test("asks for a login when the session has ended", async ({
+    page,
+    context,
+  }) => {
+    await context.clearCookies({ name: "JSESSIONID" });
+    await page.getByRole("button", { name: "Buy BTC" }).click();
+    await expect(page).toHaveURL(/\/login\?next=.*trade.*btc-usdt/);
   });
 
   test("opens at the top when coming from further down the home page", async ({

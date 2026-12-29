@@ -10,6 +10,12 @@ export class ApiError extends Error {
 
 type PostBody = { json: unknown } | { form: Record<string, string> };
 
+export async function apiGet(path: string): Promise<unknown> {
+  const response = await fetch(path);
+  if (!response.ok) throw new ApiError(response.status);
+  return response.json();
+}
+
 /** Sends a POST from the browser with the CSRF token Spring Security expects. */
 export async function apiPost(path: string, body?: PostBody): Promise<void> {
   const response = await fetch(path, {
