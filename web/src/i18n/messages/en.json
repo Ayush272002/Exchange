@@ -71,6 +71,7 @@
     "title": "The crypto exchange where nobody goes broke.",
     "intro": "Watch buyers and sellers meet, live. Every flash of light is a trade, and none of the money is real.",
     "register": "Create a free account",
+    "trade": "Start trading",
     "explore": "See the markets",
     "marketsTitle": "Markets",
     "marketsText": "Three pairs, moving live in your browser. Pick one to see it above.",
@@ -93,7 +94,8 @@
     "ledgerRelease": "Release after cancel",
     "exampleNote": "Example figures.",
     "closingTitle": "Take a position. Lose nothing.",
-    "closingText": "It takes an email address and a password."
+    "closingText": "It takes an email address and a password.",
+    "closingTextMember": "Your account is ready when you are."
   },
   "Market": {
     "terminal": "Trading terminal",
@@ -136,7 +138,7 @@
     "markets": "Markets",
     "recentTrades": "Recent trades",
     "startTrading": "Start trading {asset}",
-    "startTradingNote": "Free account, simulated money.",
+    "startTradingNote": "All with simulated money.",
     "viewPair": "View",
     "viewPairLabel": "View {pair}",
     "marketSoon": "Market orders are coming soon.",

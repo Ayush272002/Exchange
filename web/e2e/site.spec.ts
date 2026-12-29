@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { register } from "./account";
 
 for (const path of ["/", "/login", "/register", "/missing"]) {
   test(`${path} fits the screen and logs no errors`, async ({ page }) => {
@@ -49,4 +50,39 @@ test("the footer links to GitHub", async ({ page }) => {
     "href",
     "https://github.com/Ayush272002",
   );
+});
+
+test("the home page offers members trading instead of a new account", async ({
+  page,
+}) => {
+  await register(page);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Account" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Start trading", exact: true }),
+  ).toHaveCount(2);
+  await expect(
+    page.getByRole("link", { name: "Create a free account" }),
+  ).toHaveCount(0);
+});
+
+test("the background survives being hidden and shown again", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const tiles = page.locator("canvas.tile-shape").first();
+  const width = () => tiles.evaluate((c: HTMLCanvasElement) => c.width);
+  await expect.poll(width).toBeGreaterThan(0);
+
+  const show = (display: string) =>
+    page.evaluate(async (value) => {
+      document.body.style.display = value;
+      for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+    }, display);
+  await show("none");
+  await show("");
+  expect(errors).toEqual([]);
+  expect(await width()).toBeGreaterThan(0);
 });

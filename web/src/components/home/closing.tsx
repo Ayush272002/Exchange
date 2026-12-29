@@ -1,7 +1,9 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { MarketBackdrop } from "@/components/market/market-backdrop";
+import { SessionSwitch } from "@/components/auth/session-switch";
 import { Link } from "@/i18n/navigation";
+import { DEFAULT_TRADE_PATH } from "@/lib/market/trade-path";
 
 export function Closing() {
   const t = useTranslations("Home");
@@ -12,10 +14,28 @@ export function Closing() {
         <h2 className="text-4xl tracking-[-0.045em] sm:text-7xl">
           {t("closingTitle")}
         </h2>
-        <p className="text-lg text-muted-foreground">{t("closingText")}</p>
-        <Button asChild size="lg" className="mt-2">
-          <Link href="/register">{t("register")}</Link>
-        </Button>
+        <SessionSwitch
+          visitor={
+            <>
+              <p className="text-lg text-muted-foreground">
+                {t("closingText")}
+              </p>
+              <Button asChild size="lg" className="mt-2">
+                <Link href="/register">{t("register")}</Link>
+              </Button>
+            </>
+          }
+          member={
+            <>
+              <p className="text-lg text-muted-foreground">
+                {t("closingTextMember")}
+              </p>
+              <Button asChild size="lg" className="mt-2">
+                <Link href={DEFAULT_TRADE_PATH}>{t("trade")}</Link>
+              </Button>
+            </>
+          }
+        />
       </div>
     </section>
   );
